@@ -77,18 +77,60 @@ label.chk { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px
 .card p { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
 pre { background: var(--panel); border: 1px solid var(--line); padding: 12px; overflow-x: auto; font: 13px "JetBrains Mono", monospace; }
 footer { color: var(--muted); font-size: 13px; padding: 30px 0 50px; border-top: 1px solid var(--line); }
+
+/* Spider-Verse glitch on the headline */
+.glitch { isolation: isolate; }
+.glitch::before, .glitch::after { content: attr(data-text); position: absolute; inset: 0; white-space: pre-line; pointer-events: none; }
+.glitch::before { color: var(--cyan); mix-blend-mode: screen; animation: gl1 3.2s infinite steps(1); }
+.glitch::after { color: var(--red); mix-blend-mode: multiply; animation: gl2 3.2s infinite steps(1); }
+@keyframes gl1 { 0%,86%,100% { clip-path: inset(0 0 100% 0); transform: none; }
+  88% { clip-path: inset(10% 0 62% 0); transform: translate(-6px,2px); } 91% { clip-path: inset(48% 0 20% 0); transform: translate(5px,-2px); }
+  94% { clip-path: inset(70% 0 4% 0); transform: translate(-3px,0); } }
+@keyframes gl2 { 0%,84%,100% { clip-path: inset(0 0 100% 0); transform: none; }
+  87% { clip-path: inset(30% 0 45% 0); transform: translate(6px,-1px); } 90% { clip-path: inset(2% 0 80% 0); transform: translate(-5px,2px); }
+  95% { clip-path: inset(58% 0 12% 0); transform: translate(4px,1px); } }
+.hero { position: relative; }
+/* Anansi on his thread */
+.anansi { position: fixed; top: 0; right: max(18px, calc(50% - 600px)); width: 92px; z-index: 30; transform-origin: 50% 0;
+  animation: swing 4.2s ease-in-out infinite; cursor: pointer; background: none; border: 0; padding: 0; }
+.anansi .thread { width: 2px; height: 130px; margin: 0 auto; background: linear-gradient(var(--muted), var(--ink)); }
+.anansi svg { display: block; width: 92px; height: auto; filter: drop-shadow(3px 0 0 var(--cyan)) drop-shadow(-3px 0 0 var(--red)); }
+.anansi:hover svg { animation: jitter .25s steps(2) infinite; }
+.anansi .say { position: absolute; top: 150px; right: 92px; white-space: nowrap; font: 700 12px "JetBrains Mono", monospace;
+  background: var(--yellow); color: #14121f; border: 2px solid #14121f; padding: 4px 8px; transform: rotate(-3deg); opacity: 0; transition: opacity .2s; }
+.anansi:hover .say, .anansi:focus-visible .say { opacity: 1; }
+@keyframes swing { 0%,100% { transform: rotate(9deg); } 50% { transform: rotate(-9deg); } }
+@keyframes jitter { 50% { transform: translate(2px,-1px) skewX(-4deg); } }
+@media (max-width: 760px) { .anansi { width: 64px; right: 10px; } .anansi svg { width: 64px; } .anansi .thread { height: 70px; } .anansi .say { display: none; } }
+/* Side panel */
+.dock { position: fixed; top: 0; right: 0; height: 100%; width: min(440px, 100%); background: var(--panel); border-left: 3px solid var(--ink);
+  box-shadow: -8px 0 0 var(--red); transform: translateX(105%); transition: transform .3s ease; z-index: 40; overflow-y: auto; padding: 20px 18px 40px; }
+.dock.open { transform: none; visibility: visible; }
+.dock:not(.open) { visibility: hidden; transition: transform .3s ease, visibility 0s .3s; }
+html, body { overflow-x: clip; }
+.dock h2 { font-size: 24px; }
+.dock .x { position: sticky; top: 0; float: right; }
+.tabs { display: flex; gap: 6px; margin: 10px 0 14px; }
+.tabs button { flex: 1; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.dock .card { box-shadow: 4px 4px 0 var(--cyan); margin-bottom: 12px; }
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 35; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.fab { position: fixed; right: 18px; bottom: 18px; z-index: 30; box-shadow: 4px 4px 0 var(--cyan); }
+.more { display: block; margin: 12px auto 0; }
+@media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .anansi, .anansi:hover svg { animation: none; } .dock, .scrim { transition: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div class="brand">C<b>E</b>D // CARIBBEAN EDUCATION DATABASE</div>
-    <nav class="top"><a href="#search">Search</a><a href="#skills">Skills</a><a href="https://github.com/wearecyberrock/Caribbean-Education-Database">GitHub</a></nav>
+    <nav class="top"><a href="#search">Search</a><a href="#skills" data-open="skills">Skills</a><a href="#how" data-open="how">How it works</a><a href="https://github.com/wearecyberrock/Caribbean-Education-Database">GitHub</a></nav>
   </header>
 
   <div class="hero">
     <span class="tag">FREE · FOR EVERY CARIBBEAN STUDENT</span>
-    <h1 class="glitch">Every Caribbean exam.<br />Ready for your AI.</h1>
+    <h1 class="glitch" data-text="Every Caribbean exam.&#10;Ready for your AI.">Every Caribbean exam.<br />Ready for your AI.</h1>
     <p>Past papers, syllabuses and notes from basic school to CSEC, CAPE, UWI and UTech, stored as the original file and
       as data any AI agent can read. Give your agent the CED skill and a subject folder; it finds the question
       patterns, teaches you, and builds new papers in the real Caribbean style.</p>
@@ -129,22 +171,6 @@ footer { color: var(--muted); font-size: 13px; padding: 30px 0 50px; border-top:
     <div class="results" id="results"></div>
   </section>
 
-  <section id="skills">
-    <h2>Give it to your agent</h2>
-    <p class="lead">CED is skills, not another app. Your agent (Claude, ChatGPT/Codex, Antigravity, Hermes, Assimilis…)
-      reads the skill and the subject folder, then does the work with your own account.</p>
-    <div class="cards">
-      <div class="card"><h3>ced-study</h3><p>Find question patterns, teach a topic, make quizzes and mock papers in the CXC/CAPE style, and mark answers.</p><a href="skills/ced-study/SKILL.md" download>Download SKILL.md</a></div>
-      <div class="card"><h3>ced-vle</h3><p>Connect your own VLE (UWI, UTech, any Moodle): track classes, deadlines, grades and materials; quiz you on them. Read-only, your login stays on your machine.</p><a href="skills/ced-vle/SKILL.md" download>Download SKILL.md</a></div>
-      <div class="card"><h3>ced-sources</h3><p>Find new public material with Agent Reach (web, YouTube, Reddit, RSS) and save it in the CED format.</p><a href="skills/ced-sources/SKILL.md" download>Download SKILL.md</a></div>
-      <div class="card"><h3>ced-contribute</h3><p>Turn new papers or notes into CED data and send them back as a pull request, so the database keeps growing.</p><a href="skills/ced-contribute/SKILL.md" download>Download SKILL.md</a></div>
-    </div>
-    <p class="lead" style="margin-top:16px">Set up in a minute: put the skill folder in your agent's skills folder, then the subject folder from the
-      search above, and say: <i>"Use ced-study on my CSEC Maths folder and make me a Paper 02 on algebra."</i></p>
-    <pre>skills/ced-study/SKILL.md      # the skill
-ced/csec/mathematics/          # your subject folder (download from the search)
-  syllabus.json  papers/*.json  generated/*.json</pre>
-  </section>
 
   <footer>
     <p>Caribbean Education Database (CED) is free and grows every week. Items marked <b>wanted</b> are on the roadmap and are added as they are
@@ -154,13 +180,62 @@ ced/csec/mathematics/          # your subject folder (download from the search)
   </footer>
 </div>
 
+
+<button class="anansi" id="anansi" aria-label="Open the skills and help panel">
+  <div class="thread"></div>
+  <svg viewBox="0 0 120 110" aria-hidden="true">
+    <g stroke="#14121f" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M44 52 L20 34 L8 46"/><path d="M42 60 L14 58 L4 72"/><path d="M44 68 L18 80 L12 98"/><path d="M48 74 L34 96 L34 108"/>
+      <path d="M76 52 L100 34 L112 46"/><path d="M78 60 L106 58 L116 72"/><path d="M76 68 L102 80 L108 98"/><path d="M72 74 L86 96 L86 108"/>
+    </g>
+    <ellipse cx="60" cy="66" rx="22" ry="20" fill="#ff2e63" stroke="#14121f" stroke-width="5"/>
+    <path d="M44 62 Q60 50 76 62 L70 80 Q60 86 50 80 Z" fill="#14121f" opacity=".85"/>
+    <circle cx="60" cy="40" r="15" fill="#ffd23f" stroke="#14121f" stroke-width="5"/>
+    <ellipse cx="54" cy="39" rx="4.5" ry="6" fill="#fff" stroke="#14121f" stroke-width="2.5"/><ellipse cx="66" cy="39" rx="4.5" ry="6" fill="#fff" stroke="#14121f" stroke-width="2.5"/>
+    <circle cx="55" cy="40" r="2" fill="#14121f"/><circle cx="65" cy="40" r="2" fill="#14121f"/>
+    <path d="M54 48 Q60 52 66 48" stroke="#14121f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <span class="say">Bredda, need the skills? Click me!</span>
+</button>
+<button class="b hot fab" id="fab" aria-label="Open the skills and help panel">Skills &amp; help</button>
+<div class="scrim" id="scrim"></div>
+<aside class="dock" id="dock" aria-label="Skills and help" aria-hidden="true">
+  <button class="b x" id="dockClose" aria-label="Close">&times;</button>
+  <h2>CED for your agent</h2>
+  <div class="tabs" role="tablist">
+    <button class="b" role="tab" data-tab="skills" aria-selected="true">Skills</button>
+    <button class="b" role="tab" data-tab="how" aria-selected="false">How it works</button>
+    <button class="b" role="tab" data-tab="data" aria-selected="false">Data</button>
+  </div>
+  <div data-pane="skills">
+    <p class="lead">CED is skills, not another app. Your agent (Claude, ChatGPT/Codex, Antigravity, Hermes, Assimilis…) reads the skill and the subject folder, then does the work with your own account.</p>
+    <div>
+      <div class="card"><h3>ced-study</h3><p>Find question patterns, teach a topic, make quizzes and mock papers in the CXC/CAPE style, and mark answers.</p><a href="skills/ced-study/SKILL.md" download>Download SKILL.md</a></div>
+      <div class="card"><h3>ced-vle</h3><p>Connect your own VLE (UWI, UTech, any Moodle): track classes, deadlines, grades and materials; quiz you on them. Read-only, your login stays on your machine.</p><a href="skills/ced-vle/SKILL.md" download>Download SKILL.md</a></div>
+      <div class="card"><h3>ced-sources</h3><p>Find new public material with Agent Reach (web, YouTube, Reddit, RSS) and save it in the CED format.</p><a href="skills/ced-sources/SKILL.md" download>Download SKILL.md</a></div>
+      <div class="card"><h3>ced-contribute</h3><p>Turn new papers or notes into CED data and send them back as a pull request, so the database keeps growing.</p><a href="skills/ced-contribute/SKILL.md" download>Download SKILL.md</a></div>
+    </div>
+  </div>
+  <div data-pane="how" hidden>
+    <p class="lead" style="margin-top:16px">Set up in a minute: put the skill folder in your agent's skills folder, then the subject folder from the
+      search above, and say: <i>"Use ced-study on my CSEC Maths folder and make me a Paper 02 on algebra."</i></p>
+    <pre>skills/ced-study/SKILL.md      # the skill
+ced/csec/mathematics/          # your subject folder (download from the search)
+  syllabus.json  papers/*.json  generated/*.json</pre>
+    <p class="lead">Anansi's rule: the papers and notes are the web; your agent is the spider that walks it for you.</p>
+  </div>
+  <div data-pane="data" hidden>
+    <p class="lead">Every item is one JSON object (one line in a <code>.jsonl</code> download): level, subject, kind, year, session, paper, unit, topic, text (maths in LaTeX), marks, answer, status, and <code>generated: true</code> for practice material written for CED.</p>
+    <p><a href="SCHEMA.md">Read the full data format</a> · <a href="data/catalog.json">The whole catalogue (JSON)</a></p>
+  </div>
+</aside>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   const ALIASES = { maths: 'mathematics', math: 'mathematics', cxc: 'csec', 'add maths': 'additional mathematics', chem: 'chemistry',
     bio: 'biology', phys: 'physics', poa: 'principles of accounts', pob: 'principles of business', it: 'information technology',
     'pure maths': 'pure mathematics', 'cape maths': 'cape mathematics', uwi: 'uni', utech: 'uni', university: 'uni', comp: 'computer' };
-  let data = { levels: [], items: [] }, level = '', selected = new Set();
+  let data = { levels: [], items: [] }, level = '', selected = new Set(), limit = 20;
 
   const norm = (s) => String(s || '').toLowerCase();
   function expand(q) {
@@ -184,11 +259,11 @@ ced/csec/mathematics/          # your subject folder (download from the search)
   function render() {
     const list = shown();
     $('count').textContent = `${list.length} item${list.length === 1 ? '' : 's'} · ${selected.size} selected`;
-    $('results').innerHTML = list.slice(0, 300).map((it) => `
+    $('results').innerHTML = list.slice(0, limit).map((it) => `
       <div class="item"><input type="checkbox" data-id="${esc(it.id)}" ${selected.has(it.id) ? 'checked' : ''} aria-label="Select ${esc(it.title)}" />
         <div><h3>${esc(it.title)}</h3><p>${esc(it.text || (it.topics && it.topics.length ? 'Topics: ' + it.topics.join(', ') : it.made_from || [it.subject, it.year].filter(Boolean).join(' · ')))}</p></div>
         <div>${it.generated ? '<span class="pill gen">generated</span>' : ''}<span class="pill ${it.status}">${it.status}</span></div></div>`).join('')
-      + (list.length > 300 ? `<p class="lead">Showing 300 of ${list.length}. Narrow the search to see the rest.</p>` : '');
+      + (list.length > limit ? `<button class="b more" id="more">Show more (${list.length - limit} left)</button>` : '');
   }
   function fillSubjects() {
     const lv = $('fLevel').value || level;
@@ -230,9 +305,26 @@ ced/csec/mathematics/          # your subject folder (download from the search)
     $('fLevel').value = level; fillSubjects(); render();
     document.getElementById('search').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
-  $('q').addEventListener('input', render);
-  $('fLevel').addEventListener('change', () => { level = $('fLevel').value; fillSubjects(); render(); });
-  ['fSubject', 'fKind', 'fYear', 'fGen', 'fReady'].forEach((id) => $(id).addEventListener('change', render));
+  const reset = () => { limit = 20; render(); };
+  $('q').addEventListener('input', reset);
+  $('results').addEventListener('click', (e) => { if (e.target.id === 'more') { limit += 20; render(); } });
+  // Side panel
+  const dockEl = $('dock');
+  function tab(name) {
+    document.querySelectorAll('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    document.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== name; });
+  }
+  function openDock(name) { tab(name || 'skills'); dockEl.classList.add('open'); dockEl.setAttribute('aria-hidden', 'false'); $('scrim').classList.add('on'); $('dockClose').focus(); }
+  function closeDock() { dockEl.classList.remove('open'); dockEl.setAttribute('aria-hidden', 'true'); $('scrim').classList.remove('on'); }
+  $('anansi').addEventListener('click', () => openDock('skills'));
+  $('fab').addEventListener('click', () => openDock('skills'));
+  $('dockClose').addEventListener('click', closeDock);
+  $('scrim').addEventListener('click', closeDock);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDock(); });
+  document.querySelectorAll('[data-tab]').forEach((t) => t.addEventListener('click', () => tab(t.dataset.tab)));
+  document.querySelectorAll('[data-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openDock(a.dataset.open); }));
+  $('fLevel').addEventListener('change', () => { level = $('fLevel').value; fillSubjects(); reset(); });
+  ['fSubject', 'fKind', 'fYear', 'fGen', 'fReady'].forEach((id) => $(id).addEventListener('change', reset));
   $('results').addEventListener('change', (e) => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? selected.add(id) : selected.delete(id); render(); });
   $('selAll').addEventListener('click', () => { shown().forEach((i) => selected.add(i.id)); render(); });
   $('dlJsonl').addEventListener('click', () => save('ced-selection.jsonl', picked().map((i) => JSON.stringify(i)).join('\n') + '\n', 'application/x-ndjson'));
