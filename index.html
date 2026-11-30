@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Caribbean Education Database</title>
+<meta name="description" content="Every Caribbean exam and course, from basic school to UWI and UTech, in a form any AI agent can read. Free skills for your agent." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #0b0b14; --panel: #151525; --ink: #f4f2ff; --muted: #a9a6c4; --line: #2c2a48;
+  --red: #ff2e63; --cyan: #08d9d6; --yellow: #ffd23f; --green: #3ddc84;
+  --dot: rgba(255,255,255,.06);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --bg: #fbf8ef; --panel: #ffffff; --ink: #14121f; --muted: #57546e; --line: #e2dccb; --dot: rgba(0,0,0,.06); }
+}
+:root[data-theme="dark"] { --bg: #0b0b14; --panel: #151525; --ink: #f4f2ff; --muted: #a9a6c4; --line: #2c2a48; --dot: rgba(255,255,255,.06); }
+:root[data-theme="light"] { --bg: #fbf8ef; --panel: #ffffff; --ink: #14121f; --muted: #57546e; --line: #e2dccb; --dot: rgba(0,0,0,.06); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 "Plus Jakarta Sans", system-ui, sans-serif;
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.3px); background-size: 14px 14px; }
+a { color: var(--cyan); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 12px; }
+.brand { font: 700 15px "JetBrains Mono", monospace; letter-spacing: .08em; }
+.brand b { color: var(--red); }
+nav.top a { margin-left: 16px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; }
+nav.top a:hover { color: var(--ink); }
+.hero { padding: 40px 0 12px; }
+.glitch { font: 700 clamp(34px, 7vw, 76px)/1.02 "Space Grotesk", sans-serif; margin: 0; position: relative;
+  text-shadow: 3px 0 var(--red), -3px 0 var(--cyan); }
+.hero p { color: var(--muted); max-width: 680px; font-size: 18px; }
+.tag { display: inline-block; font: 700 12px "JetBrains Mono", monospace; padding: 4px 8px; border: 2px solid var(--ink);
+  background: var(--yellow); color: #14121f; transform: rotate(-2deg); margin-bottom: 14px; }
+/* Roadmap */
+.road { position: relative; margin: 28px 0 8px; }
+.road svg { width: 100%; height: 150px; display: block; }
+.road path.track { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; }
+.road path.run { fill: none; stroke: url(#g); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 1400;
+  animation: draw 2.4s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.stops { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: -8px; }
+.stop { background: var(--panel); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--red); padding: 12px; cursor: pointer;
+  text-align: left; color: var(--ink); font: inherit; transition: transform .15s, box-shadow .15s; opacity: 0; animation: pop .5s forwards; }
+.stop:nth-child(2) { animation-delay: .4s } .stop:nth-child(3) { animation-delay: .8s } .stop:nth-child(4) { animation-delay: 1.2s } .stop:nth-child(5) { animation-delay: 1.6s }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.stop:hover, .stop.on { transform: translate(-2px,-2px); box-shadow: 7px 7px 0 var(--cyan); }
+.stop.on { outline: 3px solid var(--yellow); }
+.stop b { font: 700 18px "Space Grotesk", sans-serif; display: block; }
+.stop small { color: var(--muted); font-size: 12px; }
+@media (max-width: 760px) { .stops { grid-template-columns: 1fr 1fr; } .road svg { display: none; } }
+@media (prefers-reduced-motion: reduce) { .road path.run, .stop { animation: none; opacity: 1; stroke-dashoffset: 0; } }
+/* Search */
+section { padding: 28px 0; }
+h2 { font: 700 28px "Space Grotesk", sans-serif; margin: 0 0 6px; }
+.lead { color: var(--muted); margin: 0 0 16px; }
+.searchbar { display: flex; gap: 8px; }
+.searchbar input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 12px 14px; border: 2px solid var(--ink); background: var(--panel); color: var(--ink); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+select, button.b { font: 600 14px "Plus Jakarta Sans", sans-serif; padding: 8px 10px; border: 2px solid var(--ink); background: var(--panel); color: var(--ink); cursor: pointer; }
+button.b.hot { background: var(--red); color: #fff; border-color: var(--red); }
+label.chk { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0; color: var(--muted); font-size: 14px; }
+.results { display: grid; gap: 8px; }
+.item { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: start; background: var(--panel); border: 1px solid var(--line); padding: 10px 12px; }
+.item h3 { margin: 0; font-size: 15px; }
+.item p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.pill { font: 700 11px "JetBrains Mono", monospace; padding: 2px 6px; border: 1px solid var(--line); margin-right: 4px; white-space: nowrap; }
+.pill.gen { border-color: var(--yellow); color: var(--yellow); } .pill.ready { border-color: var(--green); color: var(--green); } .pill.wanted { color: var(--muted); }
+/* Skills */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--cyan); padding: 16px; }
+.card h3 { margin: 0 0 6px; font: 700 18px "Space Grotesk", sans-serif; }
+.card p { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+pre { background: var(--panel); border: 1px solid var(--line); padding: 12px; overflow-x: auto; font: 13px "JetBrains Mono", monospace; }
+footer { color: var(--muted); font-size: 13px; padding: 30px 0 50px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">C<b>E</b>D // CARIBBEAN EDUCATION DATABASE</div>
+    <nav class="top"><a href="#search">Search</a><a href="#skills">Skills</a><a href="https://github.com/wearecyberrock/Caribbean-Education-Database">GitHub</a></nav>
+  </header>
+
+  <div class="hero">
+    <span class="tag">FREE · FOR EVERY CARIBBEAN STUDENT</span>
+    <h1 class="glitch">Every Caribbean exam.<br />Ready for your AI.</h1>
+    <p>Past papers, syllabuses and notes from basic school to CSEC, CAPE, UWI and UTech, stored as the original file and
+      as data any AI agent can read. Give your agent the CED skill and a subject folder; it finds the question
+      patterns, teaches you, and builds new papers in the real Caribbean style.</p>
+  </div>
+
+  <div class="road" aria-hidden="true">
+    <svg viewBox="0 0 1000 150" preserveAspectRatio="none">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ffd23f" /><stop offset=".5" stop-color="#ff2e63" /><stop offset="1" stop-color="#08d9d6" /></linearGradient></defs>
+      <path class="track" d="M20 120 C 180 120, 160 30, 300 40 S 460 130, 560 110 S 760 20, 980 30" />
+      <path class="run" d="M20 120 C 180 120, 160 30, 300 40 S 460 130, 560 110 S 760 20, 980 30" />
+    </svg>
+  </div>
+  <div class="stops" id="stops"></div>
+
+  <section id="search">
+    <h2>Search the database</h2>
+    <p class="lead">Try <b>maths cxc</b>, <b>cape pure maths 2019</b>, <b>algebra</b> or <b>chemistry</b>.</p>
+    <div class="searchbar"><input id="q" type="search" placeholder="Subject, exam, year or topic…" aria-label="Search" /></div>
+    <div class="filters">
+      <select id="fLevel" aria-label="Level"><option value="">All levels</option></select>
+      <select id="fSubject" aria-label="Subject"><option value="">All subjects</option></select>
+      <select id="fKind" aria-label="Type">
+        <option value="">All types</option><option value="past-paper">Past papers</option><option value="syllabus">Syllabus maps</option>
+        <option value="question">Questions</option><option value="generated-paper">Generated papers</option>
+      </select>
+      <select id="fYear" aria-label="Year"><option value="">Any year</option></select>
+      <label class="chk"><input type="checkbox" id="fGen" checked /> show generated</label>
+      <label class="chk"><input type="checkbox" id="fReady" /> only available now</label>
+    </div>
+    <div class="bar">
+      <span id="count"></span>
+      <span>
+        <button class="b" id="selAll">Select all shown</button>
+        <button class="b" id="dlMd">Download selected (.md)</button>
+        <button class="b hot" id="dlJsonl">Download selected for AI (.jsonl)</button>
+      </span>
+    </div>
+    <div class="results" id="results"></div>
+  </section>
+
+  <section id="skills">
+    <h2>Give it to your agent</h2>
+    <p class="lead">CED is skills, not another app. Your agent (Claude, ChatGPT/Codex, Antigravity, Hermes, Assimilis…)
+      reads the skill and the subject folder, then does the work with your own account.</p>
+    <div class="cards">
+      <div class="card"><h3>ced-study</h3><p>Find question patterns, teach a topic, make quizzes and mock papers in the CXC/CAPE style, and mark answers.</p><a href="skills/ced-study/SKILL.md" download>Download SKILL.md</a></div>
+      <div class="card"><h3>ced-vle</h3><p>Connect your own VLE (UWI, UTech, any Moodle): track classes, deadlines, grades and materials; quiz you on them. Read-only, your login stays on your machine.</p><a href="skills/ced-vle/SKILL.md" download>Download SKILL.md</a></div>
+      <div class="card"><h3>ced-sources</h3><p>Find new public material with Agent Reach (web, YouTube, Reddit, RSS) and save it in the CED format.</p><a href="skills/ced-sources/SKILL.md" download>Download SKILL.md</a></div>
+      <div class="card"><h3>ced-contribute</h3><p>Turn new papers or notes into CED data and send them back as a pull request, so the database keeps growing.</p><a href="skills/ced-contribute/SKILL.md" download>Download SKILL.md</a></div>
+    </div>
+    <p class="lead" style="margin-top:16px">Set up in a minute: put the skill folder in your agent's skills folder, then the subject folder from the
+      search above, and say: <i>"Use ced-study on my CSEC Maths folder and make me a Paper 02 on algebra."</i></p>
+    <pre>skills/ced-study/SKILL.md      # the skill
+ced/csec/mathematics/          # your subject folder (download from the search)
+  syllabus.json  papers/*.json  generated/*.json</pre>
+  </section>
+
+  <footer>
+    <p>Caribbean Education Database (CED) is free and grows every week. Items marked <b>wanted</b> are on the roadmap and are added as they are
+      processed; items marked <b>generated</b> are original practice material written for CED, never official CXC, UWI or UTech papers.
+      Rights holders: open an issue on GitHub and an item is removed.</p>
+    <p>Made in Jamaica by <a href="https://agentsar.poweredbycyberrock.workers.dev">Agentsar</a>.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ALIASES = { maths: 'mathematics', math: 'mathematics', cxc: 'csec', 'add maths': 'additional mathematics', chem: 'chemistry',
+    bio: 'biology', phys: 'physics', poa: 'principles of accounts', pob: 'principles of business', it: 'information technology',
+    'pure maths': 'pure mathematics', 'cape maths': 'cape mathematics', uwi: 'uni', utech: 'uni', university: 'uni', comp: 'computer' };
+  let data = { levels: [], items: [] }, level = '', selected = new Set();
+
+  const norm = (s) => String(s || '').toLowerCase();
+  function expand(q) {
+    let t = ' ' + norm(q) + ' ';
+    for (const [k, v] of Object.entries(ALIASES)) t = t.replace(new RegExp(`\\b${k}\\b`, 'g'), v);
+    return t.trim().split(/\s+/).filter(Boolean);
+  }
+  function hay(it) {
+    const lv = data.levels.find((l) => l.id === it.level);
+    return norm([it.title, it.subject, it.topic, it.year, it.session, it.paper, it.kind, it.level, lv && lv.name, it.unit ? 'unit ' + it.unit : '', it.text, (it.topics || []).join(' ')].join(' '));
+  }
+  function shown() {
+    const words = expand($('q').value);
+    const lv = $('fLevel').value || level, sub = $('fSubject').value, kind = $('fKind').value, yr = $('fYear').value;
+    return data.items.filter((it) =>
+      (!lv || it.level === lv) && (!sub || it.subject === sub) && (!kind || it.kind === kind) && (!yr || String(it.year) === yr)
+      && ($('fGen').checked || !it.generated) && (!$('fReady').checked || it.status === 'ready')
+      && words.every((w) => it._h.includes(w)));
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function render() {
+    const list = shown();
+    $('count').textContent = `${list.length} item${list.length === 1 ? '' : 's'} · ${selected.size} selected`;
+    $('results').innerHTML = list.slice(0, 300).map((it) => `
+      <div class="item"><input type="checkbox" data-id="${esc(it.id)}" ${selected.has(it.id) ? 'checked' : ''} aria-label="Select ${esc(it.title)}" />
+        <div><h3>${esc(it.title)}</h3><p>${esc(it.text || (it.topics && it.topics.length ? 'Topics: ' + it.topics.join(', ') : it.made_from || [it.subject, it.year].filter(Boolean).join(' · ')))}</p></div>
+        <div>${it.generated ? '<span class="pill gen">generated</span>' : ''}<span class="pill ${it.status}">${it.status}</span></div></div>`).join('')
+      + (list.length > 300 ? `<p class="lead">Showing 300 of ${list.length}. Narrow the search to see the rest.</p>` : '');
+  }
+  function fillSubjects() {
+    const lv = $('fLevel').value || level;
+    const subs = [...new Set(data.items.filter((i) => !lv || i.level === lv).map((i) => i.subject))].sort();
+    $('fSubject').innerHTML = '<option value="">All subjects</option>' + subs.map((s) => `<option>${esc(s)}</option>`).join('');
+  }
+  function toMd(it) {
+    const lines = [`## ${it.title}`, '', `- level: ${it.level}`, `- subject: ${it.subject}`];
+    for (const k of ['kind', 'year', 'session', 'paper', 'unit', 'topic', 'marks', 'status']) if (it[k] != null) lines.push(`- ${k}: ${it[k]}`);
+    if (it.generated) lines.push(`- generated: true (${it.made_from || 'CED'})`);
+    if (it.topics && it.topics.length) lines.push('', 'Topics: ' + it.topics.join(', '));
+    if (it.text) lines.push('', it.text);
+    if (it.answer) lines.push('', `**Answer:** ${it.answer}`);
+    return lines.join('\n');
+  }
+  function save(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function picked() {
+    const ids = selected.size ? selected : new Set(shown().map((i) => i.id));
+    return data.items.filter((i) => ids.has(i.id)).map(({ _h, ...rest }) => rest);
+  }
+
+  fetch('data/catalog.json').then((r) => r.json()).then((d) => {
+    data = d; data.items.forEach((it) => { it._h = hay(it); });
+    $('stops').innerHTML = d.levels.map((l) => `<button class="stop" data-level="${l.id}"><b>${esc(l.name)}</b><small>${esc(l.age)} · ${esc(l.blurb)}</small></button>`).join('');
+    $('fLevel').innerHTML += d.levels.map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+    const years = [...new Set(d.items.map((i) => i.year).filter(Boolean))].sort((a, b) => b - a);
+    $('fYear').innerHTML += years.map((y) => `<option>${y}</option>`).join('');
+    fillSubjects(); render();
+  }).catch(() => { $('results').innerHTML = '<p class="lead">Could not load the catalogue. Refresh to try again.</p>'; });
+
+  $('stops').addEventListener('click', (e) => {
+    const b = e.target.closest('.stop'); if (!b) return;
+    level = level === b.dataset.level ? '' : b.dataset.level;
+    document.querySelectorAll('.stop').forEach((s) => s.classList.toggle('on', s.dataset.level === level));
+    $('fLevel').value = level; fillSubjects(); render();
+    document.getElementById('search').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  $('q').addEventListener('input', render);
+  $('fLevel').addEventListener('change', () => { level = $('fLevel').value; fillSubjects(); render(); });
+  ['fSubject', 'fKind', 'fYear', 'fGen', 'fReady'].forEach((id) => $(id).addEventListener('change', render));
+  $('results').addEventListener('change', (e) => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? selected.add(id) : selected.delete(id); render(); });
+  $('selAll').addEventListener('click', () => { shown().forEach((i) => selected.add(i.id)); render(); });
+  $('dlJsonl').addEventListener('click', () => save('ced-selection.jsonl', picked().map((i) => JSON.stringify(i)).join('\n') + '\n', 'application/x-ndjson'));
+  $('dlMd').addEventListener('click', () => save('ced-selection.md', '# Caribbean Education Database export\n\n' + picked().map(toMd).join('\n\n'), 'text/markdown'));
+})();
+</script>
+</body>
+</html>
